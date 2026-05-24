@@ -59,10 +59,13 @@ void AdjustmentFireWidget::onTableRowClicked(const QModelIndex &index) {
 
     const auto& raw_path = sim.GetTrajectoryPath();
 
-    std::vector<std::pair<double, double>> display_path;
-    display_path.reserve(raw_path.size());
-    for (const auto& p : raw_path) {
-        display_path.push_back({static_cast<double>(p.first), static_cast<double>(p.second)});
+    MutableListSequence<std::pair<double, double>> display_path;
+    for (size_t i = 0; i < raw_path.GetLength(); i++) {
+        const auto& p = raw_path.Get(i);
+        display_path.Append({
+            static_cast<double>(p.first),
+            static_cast<double>(p.second)
+        });
     }
 
     trajectoryDialog->setTrajectoryData(angle, distance, m, k, v0, g, x1, x2, display_path);
@@ -91,12 +94,14 @@ void AdjustmentFireWidget::on_evaluateButton_clicked() {
         auto report = sim.Run();
         const auto& history = sim.GetHistory();
 
-        for (size_t i = 0; i < history.size(); ++i) {
-            QString status = history[i].hit ? "Пробитие" :
-                                 (history[i].range < x1 ? "Недолет" : "Перелет");
+        for (size_t i = 0; i < history.GetLength(); ++i) {
+            const auto& step = history.Get(i);
+            QString status = step.hit ? "Пробитие" :
+                                 (step.range < x1 ? "Недолет" : "Перелет");
+
             model->appendRow({
-                new QStandardItem(QString::number(history[i].angle_deg, 'f', 4)),
-                new QStandardItem(QString::number(history[i].range, 'f', 4)),
+                new QStandardItem(QString::number(step.angle_deg, 'f', 4)),
+                new QStandardItem(QString::number(step.range, 'f', 4)),
                 new QStandardItem(status)
             });
         }

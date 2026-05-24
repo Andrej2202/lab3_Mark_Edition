@@ -2,8 +2,8 @@
 #include <QDialog>
 #include <QGraphicsView>
 #include <QGraphicsScene>
-#include <vector>
 #include <utility>
+#include "MutableListSequence.hpp"
 
 class TrajectoryDialog : public QDialog {
     Q_OBJECT
@@ -14,7 +14,7 @@ public:
                            double mass, double dragCoeff,
                            double velocity, double gravity,
                            double targetX1, double targetX2,
-                           const std::vector<std::pair<double, double>>& trajectory);
+                           const MutableListSequence<std::pair<double, double>>& trajectory);
 
 private:
     QGraphicsScene *scene;
@@ -24,5 +24,5 @@ private:
                         double mass, double dragCoeff,
                         double velocity, double gravity,
                         double targetX1, double targetX2,
-                        const std::vector<std::pair<double, double>>& trajectory);
+                        const MutableListSequence<std::pair<double, double>>& trajectory);
 };

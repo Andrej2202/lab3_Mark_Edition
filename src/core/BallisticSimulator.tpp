@@ -51,7 +51,7 @@ BallisticSimulator<Container, T>::BallisticSimulator(T m, T k, T v0_mag, T x1, T
 }
 
 template <template<typename> class Container, typename T>
-const std::vector<typename BallisticSimulator<Container, T>::DichotomyStep>& 
+const MutableListSequence<typename BallisticSimulator<Container, T>::DichotomyStep>& 
 BallisticSimulator<Container, T>::GetHistory() const {
     return history_;
 }
@@ -59,7 +59,7 @@ BallisticSimulator<Container, T>::GetHistory() const {
 template <template<typename> class Container, typename T>
 typename BallisticSimulator<Container, T>::ZeroingReport 
 BallisticSimulator<Container, T>::Run() {
-    history_.clear();
+    history_ = MutableListSequence<DichotomyStep>();
     T low = T{0.001}, high = std::acos(-1.0) / T{4}; //тут слабое место ибо по сути наилучший угол ~30-40 градусов при наличии сопротивления
     size_t iters = 0;
     T best_angle = low;
@@ -69,7 +69,7 @@ BallisticSimulator<Container, T>::Run() {
 
     auto res_max = SimulateTrajectory(high);
     if (res_max.final_x < x1_) {
-        history_.push_back({high * 180.0 / std::acos(-1.0), res_max.final_x, false});
+        history_.Append({high * 180.0 / std::acos(-1.0), res_max.final_x, false});
         return {false, best_angle, best_angle * 180.0 / std::acos(-1.0),
                 res_max.final_x, res_max.final_y, 0, "Интервал цели недостижим (максимальная длина < x1) "};
     }
@@ -79,7 +79,7 @@ BallisticSimulator<Container, T>::Run() {
         auto res = SimulateTrajectory(mid);
         T deg = mid * 180.0 / std::acos(-1.0);
         bool hit = (res.final_x >= x1_ && res.final_x <= x2_);
-        history_.push_back({deg, res.final_x, hit});
+        history_.Append({deg, res.final_x, hit});
 
         if (hit) {
             success = true; 
@@ -111,7 +111,7 @@ BallisticSimulator<Container, T>::Run() {
 
 template <template<typename> class Container, typename T>
 void BallisticSimulator<Container, T>::SimulateAndStore(T angle_rad) {
-    trajectory_path_.clear();
+    trajectory_path_ = MutableListSequence<std::pair<T, T>>();
     
     T v0x = v0_mag_ * std::cos(angle_rad);
     T v0y = v0_mag_ * std::sin(angle_rad);
@@ -125,7 +125,7 @@ void BallisticSimulator<Container, T>::SimulateAndStore(T angle_rad) {
     T t = T{0};
     T k_m_dt = (k_ / m_) * dt_;
 
-    trajectory_path_.push_back({T{0}, T{0}});
+    trajectory_path_.Append({T{0}, T{0}});
 
     for (size_t i = 0; i < max_steps_; i++) {
         T prev_x = Lx_.Evaluate((R + v_term_vec * t).ToSequence());
@@ -142,16 +142,16 @@ void BallisticSimulator<Container, T>::SimulateAndStore(T angle_rad) {
         if (y < -1e-6) {
             T ratio = prev_y / (prev_y - y);
             T land_x = prev_x + ratio * (x - prev_x);
-            trajectory_path_.push_back({land_x, T{0}});
+            trajectory_path_.Append({land_x, T{0}});
             break;
         }
         
-        trajectory_path_.push_back({x, y});
+        trajectory_path_.Append({x, y});
         V = V_next; R = R_next;
     }
 }
 
 template <template<typename> class Container, typename T>
-const std::vector<std::pair<T, T>>& BallisticSimulator<Container, T>::GetTrajectoryPath() const {
+const MutableListSequence<std::pair<T, T>>& BallisticSimulator<Container, T>::GetTrajectoryPath() const {
     return trajectory_path_;
 }

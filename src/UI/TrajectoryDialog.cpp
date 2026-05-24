@@ -28,7 +28,7 @@ void TrajectoryDialog::setTrajectoryData(double angle, double distance,
                                          double mass, double dragCoeff,
                                          double velocity, double gravity,
                                          double targetX1, double targetX2,
-                                         const std::vector<std::pair<double, double>>& trajectory) {
+                                         const MutableListSequence<std::pair<double, double>>& trajectory) {
     drawTrajectory(angle, distance, mass, dragCoeff, velocity, gravity, targetX1, targetX2, trajectory);
 }
 
@@ -36,12 +36,13 @@ void TrajectoryDialog::drawTrajectory(double angleDeg, double distance,
                                       double mass, double dragCoeff,
                                       double velocity, double gravity,
                                       double targetX1, double targetX2,
-                                      const std::vector<std::pair<double, double>>& trajectory) {
+                                      const MutableListSequence<std::pair<double, double>>& trajectory) {
     scene->clear();
 
     double maxY = 0.0;
-    for (const auto& p : trajectory) {
-        if (p.second > maxY) maxY = p.second;
+    for (size_t i = 0; i < trajectory.GetLength(); i++){
+        if (trajectory.Get(i).second > maxY)
+            maxY = trajectory.Get(i).second;
     }
 
     const int sceneWidth = 800;
@@ -78,14 +79,14 @@ void TrajectoryDialog::drawTrajectory(double angleDeg, double distance,
 
 
     QPainterPath path;
-    if (!trajectory.empty()) {
-        double px = originX + trajectory[0].first * scale;
-        double py = originY - trajectory[0].second * scale;
+    if (trajectory.GetLength() > 0){
+        double px = originX + trajectory.Get(0).first * scale;
+        double py = originY - trajectory.Get(0).second * scale;
         path.moveTo(px, py);
 
-        for (size_t i = 1; i < trajectory.size(); ++i) {
-            double cx = originX + trajectory[i].first * scale;
-            double cy = originY - trajectory[i].second * scale;
+        for (size_t i = 1; i < trajectory.GetLength(); ++i){
+            double cx = originX + trajectory.Get(i).first * scale;
+            double cy = originY - trajectory.Get(i).second * scale;
             path.lineTo(cx, cy);
         }
     }

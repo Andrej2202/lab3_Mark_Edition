@@ -1,10 +1,10 @@
 #pragma once
 #include "Vector.hpp"
 #include "LinearForm.hpp"
+#include <MutableListSequence.hpp>
 #include <cmath>
 #include <Exceptions.hpp>
 #include <string>
-#include <vector>
 #include <utility>
 #include <algorithm>
 
@@ -28,10 +28,9 @@ private:
     T angle_tol_;
     size_t max_steps_, max_dichotomy_;
     LinearForm<Container, T> Lx_, Ly_;
-    std::vector<DichotomyStep> history_;
-    
-    
-    std::vector<std::pair<T, T>> trajectory_path_;
+
+    MutableListSequence<DichotomyStep> history_;
+    MutableListSequence<std::pair<T, T>> trajectory_path_;
 
     struct TrajectoryEnd { T final_x, final_y; };
 
@@ -42,11 +41,11 @@ public:
     BallisticSimulator(T m, T k, T v0_mag, T x1, T x2, T dt,
                        T g = 9.81, T angle_tol = 1e-4, size_t max_steps = 50000, size_t max_dichotomy = 60);
     
-    const std::vector<DichotomyStep>& GetHistory() const;
+    const MutableListSequence<DichotomyStep>& GetHistory() const;
     
     
     void SimulateAndStore(T angle_rad);
-    const std::vector<std::pair<T, T>>& GetTrajectoryPath() const;
+    const MutableListSequence<std::pair<T, T>>& GetTrajectoryPath() const;
 
     ZeroingReport Run();
 };
