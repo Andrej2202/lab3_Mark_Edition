@@ -28,6 +28,8 @@ FetchContent_MakeAvailable(sequence_repo)
 set(SEQ_BASE "${sequence_repo_SOURCE_DIR}/lab_2/src/core")
 
 
+add_subdirectory(src/UI)
+
 add_executable(Lab3LinearTests
     tests/LinearForm_tests.cpp
 )
@@ -84,3 +86,5 @@ add_test(NAME Lab3BallisticTests COMMAND Lab3BallisticTests)
 # --output-on-failure -V
 
 # cmake -G "MinGW Makefiles" -B build -DCMAKE_PREFIX_PATH="D:\Qt\6.11.0\mingw_64"
+
+# D:\Qt\6.11.0\mingw_64\bin\windeployqt.exe lab3_gui.exe
